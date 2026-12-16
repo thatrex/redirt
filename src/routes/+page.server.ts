@@ -12,13 +12,14 @@ const stepop = z.enum([
 ])
 
 const schema = z.object({
-    loop: strnum.default(0),
-    delay: strnum.default(3),
-    position: strnum.default(0),
+    loop: strnum.catch(0),
+    delay: strnum.catch(3),
+    position: strnum.catch(0),
     steps: z
         .string()
         .transform((s) => s.split(','))
-        .pipe(stepop.array()),
+        .pipe(stepop.array())
+        .catch([]),
 })
 
 export const load = (async ({ url }) => {
