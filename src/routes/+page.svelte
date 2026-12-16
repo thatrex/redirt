@@ -1,20 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte'
     import type { PageProps } from './$types'
-    import { wait } from '#lib'
-
-    /*
-    ## Client Side Redirects
-	location.replace // redirect w/o histroy
-	location.assign  // redirect w/ histroy A
-	location.href    // redirect w/ histroy B
-
-    ## URL Params
-    ?loop=0
-    &delay=4 // seconds between redirects
-    &position=0
-    &steps=server,client-wo-history,client-w-history-a,client-w-history-b
-    */
+    import { copy, wait } from '#lib'
 
     let { data }: PageProps = $props()
     let { action, nexturl, delay } = $derived(data)
@@ -22,30 +9,55 @@
     onMount(async () => {
         await wait(delay * 1000)
         switch (action) {
-            case 'client-wo-history':
-                location.replace(nexturl)
-                break
             case 'client-w-history-a':
-                location.assign(nexturl)
+                location.href = nexturl
                 break
             case 'client-w-history-b':
-                location.href = nexturl
+                location.assign(nexturl)
+                break
+            case 'client-wo-history':
+                location.replace(nexturl)
                 break
         }
     })
 </script>
 
+<h2>URL Params Example</h2>
 
-<h1>URL Params Example</h1>
+<button
+    onclick={() => {
+        copy(
+            `${window.location.host}?loop=0&delay=3&position=0&steps=server,client-wo-history,server,client-w-history-a,client-w-history-b`,
+        )
+    }}
+>
+    Copy Link
+</button>
 
-<textarea readonly class="w-full field-sizing-content">
-    ?loop=0
-    &delay=4 // seconds between redirects
-    &position=0
-    &steps=server,client-wo-history,client-w-history-a,client-w-history-b
+<textarea readonly>
+?loop=0
+&delay=3 // seconds between redirects
+&position=0
+&steps=server,client-wo-history,client-w-history-a,client-w-history-b
 </textarea>
 
+<h2>Client Side Redirect Types</h2>
+
+<textarea readonly>
+location.href = url   // redirect w/  histroy A
+location.assign(url)  // redirect w/  histroy B
+location.replace(url) // redirect w/o histroy
+</textarea>
+
+<!-- 
 <h1>Data</h1>
-<textarea readonly class="font-mono w-full field-sizing-content">
-{JSON.stringify(data, null, 4)}
+
+<textarea readonly>
+{JSON.stringify(data, null, 4)
+        .replace(/([\}\{\"\,])/g, '')
+        .split('\n')
+        .map((l) => l.trim())
+        .join('\n')
+        .trim()}
 </textarea>
+-->

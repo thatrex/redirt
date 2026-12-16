@@ -5,6 +5,10 @@
     let { children }: LayoutProps = $props()
 </script>
 
-<div class="min-h-screen font-sans bg-black text-white">
-    {@render children()}
-</div>
+<svelte:head>
+    <title>Redirt</title>
+</svelte:head>
+
+<p>Redirect chain testing app.</p>
+
+{@render children()}

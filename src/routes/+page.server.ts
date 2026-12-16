@@ -1,14 +1,14 @@
 import z from 'zod'
 import type { PageServerLoad } from './$types'
 import { redirect } from '@sveltejs/kit'
-import { wait } from '#lib'
+import { genId, wait } from '#lib'
 
 const strnum = z.string().regex(z.regexes.number).transform(Number)
 const stepop = z.enum([
     'server',
-    'client-wo-history',
     'client-w-history-a',
     'client-w-history-b',
+    'client-wo-history',
 ])
 
 const schema = z.object({
@@ -32,7 +32,7 @@ export const load = (async ({ url }) => {
 
     const next = {
         ...params,
-        ...{ id: crypto.randomUUID().split('-').at(0), position: pos },
+        ...{ id: genId(), position: pos },
     }
 
     const nexturlparams = new URLSearchParams(
@@ -45,5 +45,5 @@ export const load = (async ({ url }) => {
         throw redirect(302, nexturl)
     }
 
-    return { nexturl, action, ...next }
+    return { nexturl, action, delay }
 }) satisfies PageServerLoad
